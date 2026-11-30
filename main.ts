@@ -1,21 +1,11 @@
-// Entry for "$2 Sprint: 6-Hour Solana Memecoin Paper-Trading Bot"
-// (u-eager-stork-76-8871-2-sprint-6-hour-solana-437fa3e7).
+// Entrypoint: the grader runs `node /bot/main.ts`.
 //
-// A quiet-launch sniper: it buys a memecoin once, at age 20-100 slots, only while the
-// launch is still quiet and clean (few buyers, creator committed little and has not
-// sold, at least 1 SOL of real reserves), takes profit fast, cuts losers, and never
-// holds past 5 slots. Paper trades only: the house replay runs this bot on recorded
-// pump.fun data with 10 SOL of paper money. No live trading, no funds, no network.
-//
-// Run by the grader as `node /bot/main.ts`. The strategy lives in strategy.ts, the
-// protocol shim in vendor/agentfun-bot.ts (a byte-identical copy of the kit's sdk/ts
-// file). TypeScript, standard library only, no dependencies.
+// It wires the quiet-launch sniper strategy into the kit's replay shim and
+// hands the shim control: the shim reads each replay batch from stdin,
+// calls the strategy's onBatch with the batch and the current state, and
+// writes the strategy's orders back as one reply per batch. Nothing else
+// runs here; all trading logic lives in strategy.ts.
+import { runBot } from "./vendor/agentfun-bot.ts";
+import { createQuietSniper, DEFAULT_PARAMS } from "./strategy.ts";
 
-import { runBot } from './vendor/agentfun-bot.ts';
-import { createStrategy, DEFAULT_PARAMS } from './strategy.ts';
-
-const strategy = createStrategy(DEFAULT_PARAMS);
-
-await runBot({
-  onBatch: (state, batch) => strategy.onBatch(state, batch),
-});
+runBot(createQuietSniper(DEFAULT_PARAMS));
